@@ -19,21 +19,6 @@ class UserTool:
             }
             
         return {
-            "success" : True,
-            "message" : user
-        }
-        
-    def get_use_mail(self,user_id):
-        
-        user = self.users.get(user_id)
-        
-        if user is None:
-            return {
-                "success" : False,
-                "message" : "User Not Found"
-            }
-            
-        return {
-            "success" : True,
-            "message" : user["email"]
+            "success": True,
+            "message": user
         }

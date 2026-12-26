@@ -2,7 +2,6 @@ langchain
 langchain-community
 langchain-core
 langchain-groq
-langchain-openai
 langchain-huggingface
 langchain-chroma
 chromadb
@@ -16,4 +15,4 @@ uvicorn
 streamlit
 redis
 langgraph-checkpoint-redis
-deepeval
+pytest

@@ -71,8 +71,9 @@ graph = AgentGraph(
 
 app = FastAPI()
 
-# add rate limiting - max 20 requests per 60 seconds per ip
+# add rate limiting - max 5 requests per 60 seconds per session/IP
 from app.middleware.rate_limiter import RateLimitMiddleware
+from app.config.config import LANGFUSE_ENABLED
 app.add_middleware(RateLimitMiddleware)
 
 class ChatRequest(BaseModel):
@@ -82,8 +83,6 @@ class ChatRequest(BaseModel):
 @app.post("/chat")
 def chat_endpoint(request: ChatRequest):
     from fastapi.responses import StreamingResponse
-    from app.prompts.generate_prompt import GENERATE_PROMPT
-    from app.config.config import LANGFUSE_ENABLED
     
     callbacks = []
     if LANGFUSE_ENABLED:

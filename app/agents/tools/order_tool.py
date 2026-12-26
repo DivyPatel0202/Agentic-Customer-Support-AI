@@ -59,23 +59,25 @@ class OrderTool:
         
     
     
-    def cancel_order(self,order_id:str):
-        order = self.orders.get(order_id)
+    def cancel_order(self, order_id: str):
+        if not order_id or not str(order_id).strip():
+            return {"success": False, "message": "Order not found."}
+        normalized_id = str(order_id).strip().upper()
+        order = self.orders.get(normalized_id)
         
         if order is None:
             return {
                 "success": False,
-                "message":"Order not found."
+                "message": "Order not found."
             }
         
         if order.get("status") == "processing":
-            
-            order["status"] = "cancelled"
+            order_copy = order.copy()
+            order_copy["status"] = "cancelled"
             return {
-                "success" : True,
-                "message" : "Order Cancelled Successfully",
-                "order" : order
-        
+                "success": True,
+                "message": "Order Cancelled Successfully",
+                "order": order_copy
             }
             
         return {

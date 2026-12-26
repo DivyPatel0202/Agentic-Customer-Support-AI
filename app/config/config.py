@@ -12,8 +12,6 @@ KB_DIR = DATA_DIR / "knowledge_base"
 
 MOCK_DB_DIR = DATA_DIR / "mock_db"
 
-EVAL_DIR = DATA_DIR / "eval"
-
 RESOLVED_TICKETS_FILE = (
     KB_DIR
     / "past_tickets"
@@ -32,11 +30,7 @@ CHROMA_COLLECTION  = "customer_support"
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-GROQ_MODEL_NAME = "openai/gpt-oss-120b"  # Updated: llama-3.3-70b-versatile decommissioned
-
-# OpenAI — used ONLY by the DeepEval evaluator judge (offline eval)
-OPENAI_API_KEY    = os.getenv("OPENAI_API_KEY")
-OPENAI_EVAL_MODEL = os.getenv("OPENAI_EVAL_MODEL", "gpt-5-nano")
+GROQ_MODEL_NAME = "openai/gpt-oss-120b"
 
 LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY")
 LANGFUSE_SECRET_KEY = os.getenv("LANGFUSE_SECRET_KEY")

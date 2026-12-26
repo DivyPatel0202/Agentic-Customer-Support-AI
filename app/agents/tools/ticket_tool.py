@@ -13,7 +13,9 @@ class TicketTool:
             self.resolved_tickets = {t["ticket_id"]: t for t in self.resolved_tickets_list}
         
     def get_tickets(self, ticket_id: str):
-        
+        if not ticket_id or not str(ticket_id).strip():
+            return {"success": False, "message": "Ticket Not Found"}
+        ticket_id = str(ticket_id).strip().upper()
         ticket = self.tickets.get(ticket_id)
         
         if ticket is None:
@@ -38,8 +40,10 @@ class TicketTool:
             "ticket": ticket_copy
         }
     
-    def check_ticket_status(self,ticket_id: str):
-        
+    def check_ticket_status(self, ticket_id: str):
+        if not ticket_id or not str(ticket_id).strip():
+            return {"success": False, "message": "Ticket not found."}
+        ticket_id = str(ticket_id).strip().upper()
         ticket = self.tickets.get(ticket_id)
         
         if ticket is None:
