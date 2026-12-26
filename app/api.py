@@ -4,14 +4,14 @@ from pydantic import BaseModel
 from app.config.config import (
     GROQ_API_KEY, GROQ_MODEL_NAME, KB_DIR, RESOLVED_TICKETS_FILE, OUTPUT_PATH,
     CHUNK_SIZE, CHUNK_OVERLAP, EMBEDDING_MODEL,
-    QDRANT_URL, QDRANT_API_KEY, QDRANT_COLLECTION, VECTOR_SIZE,
+    CHROMA_PERSIST_DIR, CHROMA_COLLECTION,
 )
 
 from app.rag.llm import LLM
 from app.rag.loader import Loader
 from app.rag.chunk import Chunker
 from app.rag.embedding import Embedding
-from app.rag.qdrant import QdrantDB
+from app.rag.chroma import ChromaDB
 from app.rag.retriever import Retriever
 from app.rag.generate import Generator
 
@@ -33,27 +33,24 @@ chunks = chunker.create_text_chunks(docs)
 embedding = Embedding(model_name=EMBEDDING_MODEL)
 embedding_model = embedding.get_embedding()
 
-qdrant = QdrantDB(
-    qdrant_url=QDRANT_URL,
-    collection_name=QDRANT_COLLECTION,
-    vector_size=VECTOR_SIZE,
-    api_key=QDRANT_API_KEY,
+chroma = ChromaDB(
+    persist_directory=CHROMA_PERSIST_DIR,
+    collection_name=CHROMA_COLLECTION,
+    embedding_model=embedding_model,
 )
 
-if qdrant.collection_exists_with_data():
-    print(f"Qdrant collection '{QDRANT_COLLECTION}' already populated. Skipping upload.")
+if chroma.collection_exists_with_data():
+    print(f"ChromaDB collection '{CHROMA_COLLECTION}' already populated. Skipping upload.")
 else:
-    print("First-time setup: uploading documents to Qdrant Cloud...")
-    qdrant.create_collection()
-    qdrant.upload_document(documents=chunks, embedding_model=embedding_model)
+    print("First-time setup: indexing documents into ChromaDB...")
+    chroma.upload_document(documents=chunks)
     print("Upload complete.")
 
 retriever = Retriever(
     embedding_model=embedding_model,
     documents=chunks,
-    qdrant_url=QDRANT_URL,
-    collection_name=QDRANT_COLLECTION,
-    api_key=QDRANT_API_KEY,
+    persist_directory=CHROMA_PERSIST_DIR,
+    collection_name=CHROMA_COLLECTION,
 )
 
 generator = Generator(llm)

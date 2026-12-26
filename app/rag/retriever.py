@@ -1,4 +1,4 @@
-from langchain_qdrant import QdrantVectorStore
+from langchain_chroma import Chroma
 from langchain_classic.retrievers import EnsembleRetriever
 
 from app.rag.bm25 import BM25
@@ -9,14 +9,14 @@ logger = get_logger(__name__)
 
 
 class Retriever:
+    """Hybrid retriever combining ChromaDB dense search with BM25 sparse search."""
 
-    def __init__(self, embedding_model, documents, qdrant_url: str, collection_name: str, api_key: str = None):
+    def __init__(self, embedding_model, documents, persist_directory: str, collection_name: str):
         try:
-            vectorstore = QdrantVectorStore.from_existing_collection(
-                embedding=embedding_model,
-                url=qdrant_url,
-                api_key=api_key,
+            vectorstore = Chroma(
                 collection_name=collection_name,
+                embedding_function=embedding_model,
+                persist_directory=persist_directory,
             )
 
             dense_retriever = vectorstore.as_retriever(search_kwargs={"k": 2})
@@ -27,7 +27,7 @@ class Retriever:
                 weights=[0.5, 0.5],
             )
 
-            logger.info("Hybrid Retriever Initialized")
+            logger.info("Hybrid Retriever Initialized (ChromaDB + BM25)")
 
         except Exception as e:
             raise CustomException(e)

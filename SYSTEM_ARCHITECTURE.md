@@ -36,7 +36,7 @@ flowchart TD
 
     CL --> EN[🔍 Entity Extractor Node\norder_id · ticket_id · user_id]
 
-    EN -->|action = retrieve| RET[📚 Retriever Node\nHybrid Search - Qdrant + BM25]
+    EN -->|action = retrieve| RET[📚 Retriever Node\nHybrid Search - ChromaDB + BM25]
     EN -->|action = call_tool| TN[🔧 Tool Node\n6 mock DB tools]
     EN -->|action = clarify / escalate / respond| GEN
 
@@ -97,12 +97,12 @@ Uses **structured output** (`EntitySchema`) to parse IDs from the user message. 
 **File:** `app/agents/nodes/retriever_node.py`
 
 Triggers a **hybrid search** combining:
-- **Dense retrieval** — Qdrant Cloud cosine similarity using `BAAI/bge-base-en-v1.5` (768-dim vectors)
+- **Dense retrieval** — ChromaDB cosine similarity using `BAAI/bge-base-en-v1.5` (768-dim vectors)
 - **Sparse retrieval** — BM25 keyword matching via `langchain-classic` EnsembleRetriever
 
 ```mermaid
 flowchart LR
-    Q[User Query] --> DENSE[Qdrant\nSemantic Search k=2]
+    Q[User Query] --> DENSE[ChromaDB\nSemantic Search k=2]
     Q --> BM25[BM25\nKeyword Search]
     DENSE -->|weight 0.5| ENS[EnsembleRetriever\nfinal ranked docs]
     BM25 -->|weight 0.5| ENS
@@ -176,7 +176,7 @@ flowchart LR
     UI -->|API_URL env var| API
     API <-->|REDIS_URL env var| REDIS
     API -->|GROQ_API_KEY| GROQ[(☁️ Groq)]
-    API -->|QDRANT_URL| QDRANT[(☁️ Qdrant Cloud)]
+    API -->|CHROMA_PERSIST_DIR| CHROMA[(💾 ChromaDB)]
     API -->|LANGFUSE_*| LF[(☁️ Langfuse)]
 ```
 
@@ -266,11 +266,11 @@ Uses `RedisSaver(REDIS_URL)` with `memory.setup()` called on boot to ensure all 
 | `app/agents/nodes/guard_node.py` | LLM safety classifier |
 | `app/agents/nodes/classify_node.py` | Category / urgency / sentiment / action |
 | `app/agents/nodes/entity_node.py` | Entity extraction |
-| `app/agents/nodes/retriever_node.py` | Hybrid Qdrant + BM25 search |
+| `app/agents/nodes/retriever_node.py` | Hybrid ChromaDB + BM25 search |
 | `app/agents/nodes/tool_node.py` | Mock DB tool dispatcher |
 | `app/agents/nodes/generater_node.py` | Non-streaming generator (used inside graph) |
 | `app/rag/generate.py` | `Generator` — `generate()` + `stream_generate()` |
 | `app/rag/retriever.py` | `EnsembleRetriever` initialization |
-| `app/rag/qdrant.py` | Qdrant Cloud client |
+| `app/rag/chroma.py` | ChromaDB persistent client |
 | `app/middleware/rate_limiter.py` | Redis rate limit middleware |
 | `app/config/config.py` | Centralized env config |

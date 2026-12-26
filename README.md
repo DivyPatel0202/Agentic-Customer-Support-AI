@@ -50,7 +50,7 @@ FastAPI /chat endpoint   ◄─── Rate Limiter (Redis, 5 req/60s per IP)
 | **LLM** | Groq · `llama-3.3-70b-versatile` |
 | **Agent Orchestration** | LangGraph (StateGraph) |
 | **RAG - Embeddings** | HuggingFace · `BAAI/bge-base-en-v1.5` |
-| **RAG - Vector Store** | Qdrant Cloud |
+| **RAG - Vector Store** | ChromaDB (Persistent Local) |
 | **Backend API** | FastAPI + Uvicorn |
 | **Frontend** | Streamlit |
 | **Memory** | Redis Stack (RedisSaver — persistent across restarts) |
@@ -73,7 +73,7 @@ FastAPI /chat endpoint   ◄─── Rate Limiter (Redis, 5 req/60s per IP)
 │   │   │   ├── guard_node.py     # LLM-based safety classifier (support/blocked/injection)
 │   │   │   ├── classify_node.py  # Classifies ticket → category, urgency, action, tool_name
 │   │   │   ├── entity_node.py    # Extracts order_id, ticket_id, user_id from message
-│   │   │   ├── retriever_node.py # Runs RAG retrieval from Qdrant
+│   │   │   ├── retriever_node.py # Runs RAG retrieval from ChromaDB
 │   │   │   ├── tool_node.py      # Executes mock DB tools (orders, tickets, users)
 │   │   │   └── generater_node.py # Builds final prompt and calls LLM
 │   │   └── tools/
@@ -84,8 +84,8 @@ FastAPI /chat endpoint   ◄─── Rate Limiter (Redis, 5 req/60s per IP)
 │   │   ├── loader.py             # Loads knowledge base + resolved tickets JSON
 │   │   ├── chunk.py              # Splits documents into chunks
 │   │   ├── embedding.py          # HuggingFace embedding model wrapper
-│   │   ├── qdrant.py             # Qdrant Cloud client (creates/uploads collection)
-│   │   ├── retriever.py          # Qdrant similarity search retriever
+│   │   ├── chroma.py             # ChromaDB client (creates/persists collection)
+│   │   ├── retriever.py          # ChromaDB + BM25 hybrid similarity search retriever
 │   │   ├── generate.py           # Generator: stream_generate() for streaming responses
 │   │   ├── llm.py                # ChatGroq LLM factory
 │   │   └── bm25.py               # BM25 retriever (optional hybrid search)
@@ -145,7 +145,7 @@ Every user message travels through this exact pipeline:
   - `clarify` / `escalate` / `respond` → **Generator Node** (direct reply)
 
 ### 5a. `Retriever Node`
-- Queries Qdrant Cloud with the user's message
+- Queries ChromaDB + BM25 with the user's message
 - Returns the top-k most relevant policy/FAQ document chunks
 
 ### 5b. `Tool Node`
@@ -165,7 +165,7 @@ Every user message travels through this exact pipeline:
 |---|---|---|
 | 🛡️ Safety Guard | LLM-based (blocks off-topic + injection attacks) | ✅ Active |
 | 🔀 Smart Routing | 5 routing paths based on intent classification | ✅ Active |
-| 🔍 Hybrid RAG | Qdrant Cloud dense + BM25 sparse ensemble retrieval | ✅ Active |
+| 🔍 Hybrid RAG | ChromaDB dense + BM25 sparse ensemble retrieval | ✅ Active |
 | 🔧 Tool Calling | 6 structured tools for order/ticket/user lookups | ✅ Active |
 | 💬 Streaming | Real-time token streaming (`StreamingResponse`) | ✅ Active |
 | 🧠 Persistent Memory | Redis Stack (`RedisSaver`) — survives server restarts | ✅ Active |
@@ -183,7 +183,6 @@ Every user message travels through this exact pipeline:
 - Python 3.10+
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running
 - A [Groq API key](https://console.groq.com/)
-- A [Qdrant Cloud](https://cloud.qdrant.io/) cluster URL and API key
 
 ### 1. Clone and set up environment
 
@@ -215,9 +214,8 @@ Create a `.env` file in the project root:
 # Required
 GROQ_API_KEY=gsk_...
 
-# Qdrant Cloud
-QDRANT_URL=https://your-cluster.qdrant.io
-QDRANT_API_KEY=your_qdrant_key
+# ChromaDB (local persistent vector store)
+CHROMA_PERSIST_DIR=./chroma_db
 
 # Redis (auto-handled by docker-compose, only needed for local dev)
 REDIS_URL=redis://localhost:6379

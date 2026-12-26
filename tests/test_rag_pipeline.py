@@ -1,13 +1,13 @@
 from app.config.config import (
     KB_DIR, RESOLVED_TICKETS_FILE, OUTPUT_PATH, 
     CHUNK_SIZE, CHUNK_OVERLAP, EMBEDDING_MODEL, 
-    QDRANT_URL, QDRANT_COLLECTION, VECTOR_SIZE,
+    CHROMA_PERSIST_DIR, CHROMA_COLLECTION,
     GROQ_MODEL_NAME, GROQ_API_KEY
 )
 from app.rag.loader import Loader
 from app.rag.chunk import Chunker
 from app.rag.embedding import Embedding
-from app.rag.qdrant import QdrantDB
+from app.rag.chroma import ChromaDB
 from app.rag.retriever import Retriever
 from app.rag.llm import LLM
 from app.rag.generate import Generate
@@ -25,17 +25,17 @@ def run_pipeline():
     embedding = Embedding(model_name=EMBEDDING_MODEL)
     embedding_model = embedding.get_embedding()
     
-    # Optional: Upload documents to Qdrant if they are not there
-    # qdrant = QdrantDB(qdrant_url=QDRANT_URL, collection_name=QDRANT_COLLECTION, vector_size=VECTOR_SIZE)
-    # qdrant.create_collection()
-    # qdrant.upload_document(documents=chunks, embedding_model=embedding_model)
+    # Optional: Index documents into ChromaDB if not already populated
+    # chroma = ChromaDB(persist_directory=CHROMA_PERSIST_DIR, collection_name=CHROMA_COLLECTION, embedding_model=embedding_model)
+    # if not chroma.collection_exists_with_data():
+    #     chroma.upload_document(documents=chunks)
     
     print("--- 4. Initializing Retriever ---")
     retriever = Retriever(
         embedding_model=embedding_model,
         documents=chunks,
-        qdrant_url=QDRANT_URL,
-        collection_name=QDRANT_COLLECTION
+        persist_directory=CHROMA_PERSIST_DIR,
+        collection_name=CHROMA_COLLECTION
     )
     
     print("--- 5. Initializing LLM and Prompt ---")

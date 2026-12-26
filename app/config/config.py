@@ -27,10 +27,8 @@ CHUNK_OVERLAP = 100
 
 EMBEDDING_MODEL = "BAAI/bge-base-en-v1.5"
 
-QDRANT_URL        = os.getenv("QDRANT_URL", "http://localhost:6333")
-QDRANT_API_KEY    = os.getenv("QDRANT_API_KEY") or None
-QDRANT_COLLECTION = "customer_support"
-VECTOR_SIZE       = 768
+CHROMA_PERSIST_DIR = os.getenv("CHROMA_PERSIST_DIR", str(BASE_DIR / "chroma_db"))
+CHROMA_COLLECTION  = "customer_support"
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 

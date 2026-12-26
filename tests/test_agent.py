@@ -7,8 +7,8 @@ from app.config.config import (
     CHUNK_SIZE,
     CHUNK_OVERLAP,
     EMBEDDING_MODEL,
-    QDRANT_URL,
-    QDRANT_COLLECTION,
+    CHROMA_PERSIST_DIR,
+    CHROMA_COLLECTION,
 )
 
 from app.rag.llm import LLM
@@ -58,8 +58,8 @@ embedding_model = embedding.get_embedding()
 retriever = Retriever(
     embedding_model=embedding_model,
     documents=chunks,
-    qdrant_url=QDRANT_URL,
-    collection_name=QDRANT_COLLECTION,
+    persist_directory=CHROMA_PERSIST_DIR,
+    collection_name=CHROMA_COLLECTION,
 )
 
 generator = Generator(llm)

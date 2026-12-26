@@ -4,7 +4,8 @@ langchain-core
 langchain-groq
 langchain-openai
 langchain-huggingface
-langchain-qdrant
+langchain-chroma
+chromadb
 sentence_transformers
 rank-bm25
 langfuse

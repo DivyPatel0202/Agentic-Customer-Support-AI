@@ -39,6 +39,7 @@ Thumbs.db
 
 # Project Specific
 artifacts/
+chroma_db/
 logs/
 graph.png
 *.log
